@@ -1,0 +1,170 @@
+{
+  "schema": "devcap1.schema.json",
+  "uuid": "e3b33650-3e70-428e-973f-168507a1f947",
+  "manufacturername": "_TZE200_aoclfnxz",
+  "modelid": "TS0601",
+  "vendor": "Moes",
+  "product": "BHT-002 thermostat",
+  "sleeper": false,
+  "status": "Gold",
+  "subdevices": [
+    {
+      "type": "$TYPE_THERMOSTAT",
+      "restapi": "/sensors",
+      "uuid": [
+        "$address.ext",
+        "0x01",
+        "0x0201"
+      ],
+      "meta": {
+        "values": {
+          "config/mode": {
+            "off": 0,
+            "heat": 1
+          }
+        }
+      },
+      "items": [
+        {
+          "name": "attr/id"
+        },
+        {
+          "name": "attr/name"
+        },
+        {
+          "name": "attr/manufacturername"
+        },
+        {
+          "name": "attr/modelid"
+        },
+        {
+          "name": "attr/type"
+        },
+        {
+          "name": "attr/uniqueid"
+        },
+        {
+          "name": "attr/lastannounced"
+        },
+        {
+          "name": "attr/lastseen"
+        },
+        {
+          "name": "config/on"
+        },
+        {
+          "name": "config/reachable"
+        },
+        {
+          "name": "state/lastupdated"
+        },
+        {
+          "name": "attr/productid",
+          "static": "Tuya_THD BTH-002 Thermostat"
+        },
+        {
+          "name": "state/temperature",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 24,
+            "eval": "if (Attr.dataType === 0x2b) { var raw = Attr.val; var value = (raw >= 32768 && raw <= 65535 ? raw - 65535 : raw) * 10; if (value >= -32768 && value < 10000 && Item.val !== value) { Item.val = value; } }"
+          }
+        },
+        {
+          "name": "state/on",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 36,
+            "eval": "if (Attr.dataType === 0x20 && Attr.val <= 1) { var value = Attr.val === 0; if (Item.val !== value) { Item.val = value; } }"
+          }
+        },
+        {
+          "name": "config/heatsetpoint",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 16,
+            "eval": "if (Attr.dataType === 0x2b && Attr.val >= 5 && Attr.val <= 90) { var value = Attr.val * 100; if (Item.val !== value) { Item.val = value; } }"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 16,
+            "dt": "0x2b",
+            "eval": "Math.round(Item.val / 100);"
+          }
+        },
+        {
+          "name": "config/mode",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 1,
+            "eval": "if (Attr.dataType === 0x10) { var value = Attr.val ? 'heat' : 'off'; if (Item.val !== value) { Item.val = value; } }"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 1,
+            "dt": "0x10",
+            "eval": "Item.val === 'heat';"
+          }
+        },
+        {
+          "name": "config/locked",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 40,
+            "eval": "if (Attr.dataType === 0x10) { var value = Boolean(Attr.val); if (Item.val !== value) { Item.val = value; } }"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 40,
+            "dt": "0x10",
+            "eval": "Item.val;"
+          }
+        },
+        {
+          "name": "config/offset",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 27,
+            "eval": "if (Attr.dataType === 0x2b) { var value = (Attr.val > 4000 ? Attr.val - 4096 : Attr.val) * 100; if (value >= -3000 && value <= 3000 && Item.val !== value) { Item.val = value; } }"
+          },
+          "write": {
+            "fn": "tuya",
+            "dpid": 27,
+            "dt": "0x2b",
+            "eval": "(Math.round(Item.val / 100) + 4096) % 4096;"
+          }
+        },
+        {
+          "name": "config/preset",
+          "read": {
+            "fn": "none"
+          },
+          "parse": {
+            "fn": "tuya",
+            "dpid": 3,
+            "eval": "if (Attr.dataType === 0x20 && Attr.val <= 1) { var value = Attr.val ? 'program' : 'auto'; if (Item.val !== value) { Item.val = value; } }"
+          },
+          "description": "deCONZ BTH-002 REST preset names: auto selects the device schedule, program selects hold. The legacy REST writer sends DP 2 and DP 3 together."
+        }
+      ]
+    }
+  ]
+}
